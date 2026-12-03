@@ -6,35 +6,23 @@ export interface InstagramPost {
   timestamp: string
 }
 
-const GRAPH_FIELDS = 'id,caption,media_type,media_url,permalink,timestamp'
-
-const GRAPH_API_VERSION = 'v21.0'
-
 /**
- * Fetches the latest posts from the Instagram API with Instagram Login
- * (the successor to the deprecated Instagram Basic Display API).
+ * Busca os posts mais recentes do Instagram do projeto.
  *
- * To go live:
- * 1. Create a Meta app, add the "Instagram" product and generate a
- *    long-lived Instagram access token for a Business/Creator account
- *    (https://developers.facebook.com/docs/instagram-platform).
- * 2. Set VITE_INSTAGRAM_ACCESS_TOKEN in your .env (see .env.example).
- * 3. For production, proxy this call through a small server/serverless
- *    function instead of calling graph.instagram.com from the browser, so
- *    the token isn't exposed in client-side bundles.
+ * A chamada à API do Instagram é feita pela Cloudflare Pages Function em
+ * `functions/api/instagram.ts`, que guarda o token como *secret* no servidor.
+ * Assim, o token nunca aparece no JavaScript público.
+ *
+ * Retorna `null` quando o feed não está disponível (token não configurado ou
+ * `npm run dev`, que não executa as Functions). Nesse caso, o site mostra os
+ * cards de fallback.
  */
-export async function fetchInstagramPosts(accessToken: string, limit = 6): Promise<InstagramPost[]> {
-  const url = `https://graph.instagram.com/${GRAPH_API_VERSION}/me/media?fields=${GRAPH_FIELDS}&access_token=${accessToken}&limit=${limit}`
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Error(`Instagram API respondeu com status ${response.status}`)
+export async function fetchInstagramPosts(): Promise<InstagramPost[] | null> {
+  const response = await fetch('/api/instagram', { headers: { Accept: 'application/json' } })
+  if (response.status === 204) return null
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error(`Feed do Instagram indisponível (status ${response.status})`)
   }
-  const data = (await response.json()) as { data: Array<Record<string, string>> }
-  return data.data.map((item) => ({
-    id: item.id,
-    caption: item.caption ?? '',
-    mediaUrl: item.media_url,
-    permalink: item.permalink,
-    timestamp: item.timestamp,
-  }))
+  const data = (await response.json()) as { posts?: InstagramPost[] }
+  return data.posts && data.posts.length > 0 ? data.posts : null
 }

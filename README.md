@@ -33,7 +33,9 @@ src/
     content.ts                # textos institucionais, eixos, metas, ODS, notícias
   lib/
     submitAssessoria.ts       # envio do formulário (webhook configurável)
-    instagram.ts              # integração opcional com a API do Instagram
+    instagram.ts              # busca o feed em /api/instagram
+functions/api/instagram.ts    # Cloudflare Pages Function: proxy do Instagram
+public/_headers               # headers de cache e segurança (Cloudflare Pages)
     useCountUp.ts             # hook para os contadores animados
 ```
 
@@ -45,9 +47,15 @@ Copie `.env.example` para `.env` e preencha o que for aplicável:
   enviadas (Google Apps Script Web App, Formspree, Supabase, n8n/Make/Zapier). Sem essa variável,
   o formulário funciona em modo de demonstração (valida e simula o envio, registrando o payload
   no console). Detalhes de cada opção estão comentados em `src/lib/submitAssessoria.ts`.
-- **`VITE_INSTAGRAM_ACCESS_TOKEN`** — token da Instagram Basic Display / Graph API para exibir
-  publicações reais na seção "Redes Sociais". Sem o token, a seção mostra cards ilustrativos de
-  fallback. Detalhes em `src/lib/instagram.ts`.
+- **`INSTAGRAM_ACCESS_TOKEN`** (secret do Cloudflare Pages, **não** é variável `VITE_`) — token
+  da API do Instagram usado pela Function `functions/api/instagram.ts`, que serve os posts em
+  `/api/instagram` sem expor o token no navegador. Sem o token (ou em `npm run dev`), a seção
+  mostra cards ilustrativos de fallback.
+
+## Deploy
+
+Hospedado no **Cloudflare Pages** (gratuito), com deploy automático a cada push no `main` e
+domínio próprio. Passo a passo completo em [`docs/deploy.md`](docs/deploy.md).
 
 ## Dados do dashboard
 

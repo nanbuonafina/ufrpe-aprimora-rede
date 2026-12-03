@@ -23,10 +23,7 @@ export function NewsSection() {
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    const token = import.meta.env.VITE_INSTAGRAM_ACCESS_TOKEN as string | undefined
-    if (!token) return
-
-    fetchInstagramPosts(token)
+    fetchInstagramPosts()
       .then(setPosts)
       .catch(() => setError(true))
   }, [])

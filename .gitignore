@@ -8,3 +8,7 @@ CLAUDE.md
 
 documentos-compartilhados/
 
+
+# Cloudflare (wrangler) — segredos locais e cache
+.dev.vars
+.wrangler
